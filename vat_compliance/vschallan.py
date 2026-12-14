@@ -824,7 +824,9 @@ class VATSmartChallan:
 			return None
 		doc.reload()
 		doc.db_set("status", "Syncing")
-		frappe.db.commit()
+		# Commit to release the row lock and persist "Syncing" before the vendor call,
+		# so overlapping runs skip this invoice instead of sending it twice.
+		frappe.db.commit()  # nosemgrep
 		return status
 
 	def _sale_recorded(self, doc):
